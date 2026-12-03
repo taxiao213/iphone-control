@@ -1,0 +1,19 @@
+# 从 macOS 交叉编译到 Windows（GNU 工具链：brew mingw-w64 提供 MinGW gcc/ld）
+# ring 的 build.rs 编 C 代码时按 cc crate 约定读取 TARGET 专属 CC/AR
+# crates.io 走清华 sparse 镜像（直连被限速）
+
+[source.crates-io]
+replace-with = 'tuna-sparse'
+
+[source.tuna-sparse]
+registry = "sparse+https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"
+
+[target.x86_64-pc-windows-gnu]
+linker = "/opt/homebrew/opt/mingw-w64/bin/x86_64-w64-mingw32-gcc"
+ar = "/opt/homebrew/opt/mingw-w64/bin/x86_64-w64-mingw32-ar"
+
+[env]
+CC_x86_64_pc_windows_gnu = "/opt/homebrew/opt/mingw-w64/bin/x86_64-w64-mingw32-gcc"
+CXX_x86_64_pc_windows_gnu = "/opt/homebrew/opt/mingw-w64/bin/x86_64-w64-mingw32-g++"
+AR_x86_64_pc_windows_gnu = "/opt/homebrew/opt/mingw-w64/bin/x86_64-w64-mingw32-ar"
+

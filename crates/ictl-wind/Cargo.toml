@@ -1,0 +1,21 @@
+[package]
+name = "ictl-wind"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Windows 上的最小守护进程启动器：只起 ictl-daemon（本机回环 TCP 控制接口），不含 Unix CLI 壳层"
+
+[[bin]]
+name = "iphone-control-wind"
+path = "src/main.rs"
+
+[dependencies]
+ictl-daemon = { path = "../ictl-daemon" }
+anyhow.workspace = true
+# daemon 的 LocalSet 需要 current-thread runtime；其它 feature 由 ictl-daemon 传递
+tokio = { version = "=1.54.1", default-features = false, features = ["rt", "macros"] }
+tracing-subscriber.workspace = true
