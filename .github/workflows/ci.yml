@@ -46,28 +46,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust with the GNU target
+      - name: Install stable Rust (MSVC target, VS toolchain preinstalled on the runner)
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-gnu
 
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
 
-      - name: Put MinGW-w64 gcc on PATH
-        run: |
-          "C:\msys64\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          gcc --version | Select-Object -First 1
-
       - name: Build the Windows daemon (release)
-        run: cargo build -p ictl-wind --release --target x86_64-pc-windows-gnu
+        run: cargo build -p ictl-wind --release
 
       - name: Run the protocol test suite
-        run: cargo test -p ictl-protocol --target x86_64-pc-windows-gnu
+        run: cargo test -p ictl-protocol
 
       - name: Upload wind daemon
         uses: actions/upload-artifact@v4
         with:
           name: iphone-control-wind-windows-x64
-          path: target/x86_64-pc-windows-gnu/release/iphone-control-wind.exe
+          path: target/release/iphone-control-wind.exe
           if-no-files-found: error
