@@ -90,26 +90,37 @@ jobs:
           path: iphone-control-*.tar.gz*
 
   build-windows:
+    name: windows (${{ matrix.tag }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # x64：runner 原生；arm64：MSVC 的 ARM64 交叉工具链（runner 的 VS 自带）
+          - {target: x86_64-pc-windows-msvc, tag: windows-x64}
+          - {target: aarch64-pc-windows-msvc, tag: windows-arm64}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release -p ictl-wind
+      - name: Build the Windows daemon (release)
+        run: cargo build --release -p ictl-wind --target ${{ matrix.target }}
       - name: Package
         shell: pwsh
         run: |
           $VER = "${env:GITHUB_REF_NAME}" -replace "^v", ""
-          $T = "iphone-control-wind-$VER-windows-x64"
+          $T = "iphone-control-wind-$VER-${{ matrix.tag }}"
           New-Item -ItemType Directory -Force -Path "stage\$T" | Out-Null
-          Copy-Item target\release\iphone-control-wind.exe "stage\$T\"
+          Copy-Item "target\${{ matrix.target }}\release\iphone-control-wind.exe" "stage\$T\"
           Copy-Item README.md, README.zh-CN.md, LICENSE, THIRD_PARTY.md "stage\$T\" -ErrorAction SilentlyContinue
           Compress-Archive -Path "stage\$T" -DestinationPath "$T.zip"
           $h = Get-FileHash "$T.zip" -Algorithm SHA256
           "$($h.Hash)  $T.zip" | Out-File "$T.zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-x64
+          name: windows-${{ matrix.tag }}
           path: iphone-control-wind-*.zip*
 
   release:
