@@ -117,6 +117,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Delete existing release if present（保证 body/assets 全新重建，softprops 对已有 Release 只追加不清旧）
+        run: |
+          RELEASE_ID=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ github.ref_name }}" | jq -r '.id // empty')
+          if [ -n "$RELEASE_ID" ]; then
+            curl -X DELETE -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              "https://api.github.com/repos/${{ github.repository }}/releases/$RELEASE_ID"
+            echo "deleted existing release $RELEASE_ID"
+          fi
       - name: Resolve release notes（docs/RELEASE_<tag>.md 优先，缺失回退 tag message）
         run: |
           NOTES="docs/RELEASE_${GITHUB_REF_NAME}.md"
