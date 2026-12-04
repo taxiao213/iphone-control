@@ -34,7 +34,7 @@ jobs:
         run: cargo build --release -p iphone-control
 
       - name: Upload binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iphone-control-${{ matrix.os }}
           path: target/release/iphone-control
@@ -66,7 +66,7 @@ jobs:
         run: cargo test -p ictl-protocol --target x86_64-pc-windows-gnu
 
       - name: Upload wind daemon
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iphone-control-wind-windows-x64
           path: target/x86_64-pc-windows-gnu/release/iphone-control-wind.exe
