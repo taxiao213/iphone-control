@@ -145,7 +145,7 @@ jobs:
           else
             jq -r '.head_commit.message // "Release ${{ github.ref_name }}"' "$GITHUB_EVENT_PATH" > release_notes.md
           fi
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
