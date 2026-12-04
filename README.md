@@ -1,33 +1,36 @@
 <div align="center">
-  <a href="https://github.com/Derrors/iphone-control">
+  <a href="https://github.com/taxiao213/iphone-control">
     <img src="docs/images/banner.svg" alt="iphone-control: Let AI agents operate a real iPhone" width="100%">
   </a>
 
   <p align="center">
-    Let an AI agent operate a real iPhone or iPad plugged into a Linux machine or a Mac, reliably and fast — one Rust binary, no Xcode, no paid developer account, no jailbreak, and from iOS 27 no Apple ID either.
+    Let an AI agent operate a real iPhone or iPad plugged into a Linux machine, a Mac <strong>or a Windows PC</strong>, reliably and fast — one Rust binary, no Xcode, no paid developer account, no jailbreak, and from iOS 27 no Apple ID either.
   </p>
 
   <p align="center">
-    <a href="https://github.com/Derrors/iphone-control/releases/latest"><img src="https://img.shields.io/github/v/release/Derrors/iphone-control?style=flat" alt="Release"></a>
+    <a href="https://github.com/taxiao213/iphone-control/releases/latest"><img src="https://img.shields.io/github/v/release/taxiao213/iphone-control?style=flat" alt="Release"></a>
     <img src="https://img.shields.io/badge/iOS-27%2B%20recommended%20%C2%B7%2017%2B%20supported-black?style=flat&logo=apple" alt="iOS: 27+ recommended, 17+ supported">
-    <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-0E7490?style=flat" alt="Platform: Linux | macOS">
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0E7490" alt="Platform: Windows | macOS | Linux">
     <img src="https://img.shields.io/badge/MCP-18%20tools-8A2BE2?style=flat" alt="MCP">
     <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-1.89%2B-CE422B?style=flat&logo=rust&logoColor=white" alt="Rust"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/Derrors/iphone-control?style=flat" alt="License"></a>
-    <a href="https://m8ven.ai/mcp/derrors-iphone-control-1pcmse?s=readme"><img src="https://m8ven.ai/badge/mcp/derrors-iphone-control-1pcmse?variant=verified" alt="M8ven verified"></a>
-    <a href="https://glama.ai/mcp/servers/Derrors/iphone-control"><img src="https://glama.ai/mcp/servers/Derrors/iphone-control/badges/score.svg" alt="Derrors/iphone-control MCP server"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/taxiao213/iphone-control?style=flat" alt="License"></a>
+    <a href="https://github.com/taxiao213/iphone-control/actions/workflows/ci.yml"><img src="https://github.com/taxiao213/iphone-control/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   </p>
 
   <p align="center">
     <a href="#quick-start"><strong>🚀 Quick Start</strong></a>
     &nbsp;·&nbsp;
+    <a href="#windows-support"><strong>🪟 Windows Support</strong></a>
+    &nbsp;·&nbsp;
     <a href="https://derrors.github.io/iphone-control/en/"><strong>📖 Docs</strong></a>
     &nbsp;·&nbsp;
-    <a href="https://github.com/Derrors/iphone-control/releases">📦 Releases</a>
-    &nbsp;·&nbsp;
-    <a href="https://github.com/Derrors/iphone-control/issues">🐛 Issues</a>
+    <a href="#community--support"><strong>💬 社区与支持</strong></a>
     &nbsp;·&nbsp;
     <a href="README.zh-CN.md">🌐 简体中文</a>
+  </p>
+
+  <p align="center">
+    <sub>An enhanced fork of <a href="https://github.com/Derrors/iphone-control">Derrors/iphone-control</a> (v0.3.4, MIT) by <a href="https://github.com/taxiao213">taxiao</a> — same protocol and tools, plus <strong>Windows</strong>. Upstream remains the home of the CLI experience on macOS/Linux.</sub>
   </p>
 
   <br>
@@ -53,6 +56,8 @@ Device control has two routes, picked by iOS version:
 
 - **iOS 27 and later: native control (default).** The screen is read through the system's accessibility service, taps, swipes and buttons go through HID, and apps launch through CoreDevice. Nothing is installed on the phone: no Apple ID, no signing, ready in seconds.
 - **iOS 17–26: WebDriverAgent.** Signed with a free Apple ID, installed on the phone and re-signed before the 7-day profile expires. This route stays maintained.
+
+This fork additionally brings the native route to **Windows** (verified end to end on a real iPhone 11 Pro, iOS 27.2.1): the same daemon protocol served over loopback TCP instead of a Unix socket — see [Windows Support](#windows-support).
 
 > [!TIP]
 > **Use a device on iOS 27 or later if you can**, or update the phone to iOS 27: no Apple ID sign-in, no signing, no "Enable UI Automation" passcode after a reboot, and none of the expiring profiles, revoked certificates or stuck WebDriverAgent that come with it.
@@ -95,7 +100,19 @@ Device control has two routes, picked by iOS version:
 
 ## Quick Start
 
-You need an iPhone or iPad (iOS 27+ recommended, iOS 17+ supported) connected by a **data** cable, and a Mac (macOS 11+, Apple Silicon or Intel) or a Linux machine. On iOS 26 and earlier you also need a free Apple ID (use a dedicated one) to sign WebDriverAgent.
+You need an iPhone or iPad (iOS 27+ recommended, iOS 17+ supported) connected by a **data** cable, and a Mac (macOS 11+, Apple Silicon or Intel), a Linux machine **or a Windows 10/11 PC**. On iOS 26 and earlier you also need a free Apple ID (use a dedicated one) to sign WebDriverAgent.
+
+**Windows 10/11** — build the daemon and drive it from any IPC client:
+
+```powershell
+# Toolchain: rustup with the GNU target + a MinGW-w64 gcc on PATH (mingw-builds recommended)
+rustup default stable-x86_64-pc-windows-gnu
+cargo build -p ictl-wind --release
+# → target\x86_64-pc-windows-gnu\release\iphone-control-wind.exe (or target\release\ on a native build)
+.\iphone-control-wind.exe            # listens on 127.0.0.1:27042 (ICTL_SOCKET overrides host:port)
+```
+
+First launch walks the same steps as on macOS/Linux — Apple Mobile Device Service must be present (comes with iTunes/Apple Devices; `winget install Apple.AppleMobileDeviceSupport`), the phone must be trusted, and pairing runs over the daemon protocol. Then connect an IPC client — [hnscrcpy](https://github.com/taxiao213/hnscrcpy) is the reference implementation (mirroring + full remote control, zero signing on iOS 27+). CI builds the Windows exe on every push (see [CI/CD](#cicd)).
 
 **macOS or Linux, one command** (upstream example; for a fork, use the installer asset from its own signed release)
 
@@ -132,6 +149,32 @@ The first time, it walks you through setup in the terminal, one step at a time: 
 Then open a new Claude Code or Codex session and ask, for example, *“Open Clock, switch to the stopwatch and start it.”* That is device control, complete; the control page is optional. To watch the phone in a browser, run `iphone-control viewer` for the control page in the browser (http://127.0.0.1:8200; log in with the link `iphone-control viewer token` prints), where you can act on the live screen and hand tasks to a local Claude Code or Codex; it works from the local network and other machines too, see [Viewer and Remote Use](https://derrors.github.io/iphone-control/en/guide/remote).
 
 More: [step-by-step guide](https://derrors.github.io/iphone-control/en/guide/getting-started) · [build from source](https://derrors.github.io/iphone-control/en/deploy/source) · [macOS guide](https://derrors.github.io/iphone-control/en/deploy/macos) · [other MCP clients](https://derrors.github.io/iphone-control/en/guide/mcp-clients).
+
+## Windows Support
+
+The Windows delivery form is **`iphone-control-wind.exe`** — the same daemon core serving its line-JSON control protocol on loopback TCP (`127.0.0.1:27042`, `ICTL_SOCKET` overrides) instead of a Unix socket. Nothing in the phone-facing stack changes: device discovery and pairing go through Apple's usbmuxd service, the developer disk image is downloaded, Apple-personalized and mounted by the daemon itself (one-time per phone, cached), and HID + accessibility serve control and screen data. **Verified end to end on a real device** (iPhone 11 Pro, iOS 27.2.1): status, screenshots (point coordinates 1:1), HID touch — down/up and long-press — video streaming with rotation metadata, and several clients against one daemon.
+
+| | macOS / Linux | Windows |
+| --- | --- | --- |
+| Daemon | `iphone-control daemon` (ctl.sock, launchd/systemd) | `iphone-control-wind.exe` (loopback TCP) |
+| CLI shell (setup/service/viewer/update…) | ✅ | — (drive the daemon from an IPC client instead) |
+| Native control, iOS 27+ (no signing) | ✅ | ✅ |
+| WDA route, iOS 17–26 | ✅ | ✅ (device-side signing still required) |
+| Requirements | usbmuxd built-in / via apt | [Apple Mobile Device Support](https://support.apple.com/en-us/HT104152) (winget `Apple.AppleMobileDeviceSupport`, or iTunes/Apple Devices) |
+
+Notes and limits: the Windows daemon runs in the foreground (Ctrl+C stops it; service registration is on the roadmap); the MCP/stdio client tools listed above need the Unix CLI; and the phone connects over USB with Developer Mode on. For a ready-made cross-platform desktop client — device list, mirroring window, full remote control, multi-session per device — see [hnscrcpy](https://github.com/taxiao213/hnscrcpy), which speaks the same daemon protocol on all three desktop platforms.
+
+## CI/CD
+
+Every push and pull request runs a three-platform pipeline (`.github/workflows/ci.yml`):
+
+| Runner | What it does | Artifacts |
+| --- | --- | --- |
+| `macos-latest` | Build the workspace, run the test suite, package `iphone-control` (release) | macOS binary |
+| `ubuntu-latest` | Build the workspace, run the test suite, package `iphone-control` (release) | Linux binary |
+| `windows-latest` | Build `ictl-wind` with the GNU toolchain (rustup + MinGW-w64) | `iphone-control-wind.exe` |
+
+Artifacts are attached to every run (`Actions → CI → artifacts`); releases are cut from tags. Local builds follow the same recipes — see [Windows Support](#windows-support) and the upstream [build-from-source guide](https://derrors.github.io/iphone-control/en/deploy/source).
 
 ## MCP Tools
 
@@ -214,6 +257,22 @@ The architecture and design documents are in Chinese for now.
 
 Issues and pull requests are welcome — see the [contributing guide](CONTRIBUTING.md).
 
+## Community & Support（社区与支持）
+
+| 渠道 | 信息 |
+|------|------|
+| **作者** | taxiao |
+| **微信公众号** | 他晓 |
+| **GitHub** | <https://github.com/taxiao213> |
+
+> 💬 **交流群**：扫码直接进群，问题反馈 / 使用交流 / 更新通知；如二维码已过期，可添加个人微信回复「**他晓**」拉你进群。
+
+| 微信公众号「他晓」 | 交流群（扫码进群） | 打赏支持 |
+|:---:|:---:|:---:|
+| <img src="images/qrcode_gzh.jpg" width="200"> | <img src="images/qrcode_group.jpg" width="200"> | <img src="images/qrcode_ds.jpg" width="200"> |
+
 ## License
 
 [MIT](LICENSE). Third-party components: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Fork notice: this repository is an enhanced fork of [Derrors/iphone-control](https://github.com/Derrors/iphone-control) (v0.3.4) under the same MIT license; the original macOS/Linux work and all upstream documentation remain © the upstream author. Windows support and this repository's changes are © 2026 taxiao.
