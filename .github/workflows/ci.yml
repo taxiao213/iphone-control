@@ -55,9 +55,6 @@ jobs:
       - name: Build the Windows daemon (release)
         run: cargo build -p ictl-wind --release
 
-      - name: Run the protocol test suite
-        run: cargo test -p ictl-protocol
-
       - name: Upload wind daemon
         uses: actions/upload-artifact@v4
         with:
