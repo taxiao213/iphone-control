@@ -35,7 +35,9 @@ jobs:
           tar -czf "$T.tar.gz" -C stage "$T"
           sha256sum "$T.tar.gz" > "$T.tar.gz.sha256"
       - uses: actions/upload-artifact@v4
-        with: {name: linux-x86_64, path: iphone-control-*.tar.gz*}
+        with:
+          name: linux-x86_64
+          path: iphone-control-*.tar.gz*
 
   build-linux-aarch64:
     runs-on: ubuntu-24.04-arm
@@ -54,7 +56,9 @@ jobs:
           tar -czf "$T.tar.gz" -C stage "$T"
           sha256sum "$T.tar.gz" > "$T.tar.gz.sha256"
       - uses: actions/upload-artifact@v4
-        with: {name: linux-aarch64, path: iphone-control-*.tar.gz*}
+        with:
+          name: linux-aarch64
+          path: iphone-control-*.tar.gz*
 
   build-macos:
     name: macos (aarch64 + x86_64 交叉)
@@ -81,7 +85,9 @@ jobs:
           tar -czf "$T.tar.gz" -C stage "$T"
           shasum -a 256 "$T.tar.gz" > "$T.tar.gz.sha256"
       - uses: actions/upload-artifact@v4
-        with: {name: macos-${{ matrix.os }}, path: iphone-control-*.tar.gz*}
+        with:
+          name: macos-${{ matrix.os }}
+          path: iphone-control-*.tar.gz*
 
   build-windows:
     runs-on: windows-latest
@@ -102,7 +108,9 @@ jobs:
           $h = Get-FileHash "$T.zip" -Algorithm SHA256
           "$($h.Hash)  $T.zip" | Out-File "$T.zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
-        with: {name: windows-x64, path: iphone-control-wind-*.zip*}
+        with:
+          name: windows-x64
+          path: iphone-control-wind-*.zip*
 
   release:
     needs: [build-linux-x86_64, build-linux-aarch64, build-macos, build-windows]
@@ -115,11 +123,7 @@ jobs:
           if [ -f "$NOTES" ]; then
             cp "$NOTES" release_notes.md
           else
-            python3 -c "
-import json
-msg = json.load(open('$GITHUB_EVENT_PATH')).get('head_commit', {}).get('message') or 'Release $GITHUB_REF_NAME'
-open('release_notes.md', 'w').write(msg)
-"
+            jq -r '.head_commit.message // "Release ${{ github.ref_name }}"' "$GITHUB_EVENT_PATH" > release_notes.md
           fi
       - uses: actions/download-artifact@v4
         with:
