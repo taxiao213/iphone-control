@@ -172,9 +172,13 @@ Every push and pull request runs a three-platform pipeline (`.github/workflows/c
 | --- | --- | --- |
 | `macos-latest` | Build the workspace, run the test suite, package `iphone-control` (release) | macOS binary |
 | `ubuntu-latest` | Build the workspace, run the test suite, package `iphone-control` (release) | Linux binary |
-| `windows-latest` | Build `ictl-wind` with the GNU toolchain (rustup + MinGW-w64) | `iphone-control-wind.exe` |
+| `windows-latest` | Build `ictl-wind` (MSVC, VS toolchain preinstalled on the runner) | `iphone-control-wind.exe` |
 
-Artifacts are attached to every run (`Actions → CI → artifacts`); releases are cut from tags. Local builds follow the same recipes — see [Windows Support](#windows-support) and the upstream [build-from-source guide](https://derrors.github.io/iphone-control/en/deploy/source).
+**Releases** (`.github/workflows/release.yml`, triggered by pushing a `v*` tag) build and publish packages for **five targets**: Linux x86_64 & aarch64, macOS aarch64 & x86_64 (Intel cross-compiled from Apple Silicon, same as upstream), and Windows x64 (`iphone-control-wind.exe`) — each with a SHA-256 checksum, attached to the GitHub Release.
+
+**Release-notes convention**: before tagging, commit `docs/RELEASE_<tag>.md` (e.g. `docs/RELEASE_v1.1.0.md`) with the release notes — the workflow uses it as the Release body automatically (falling back to the tag message if missing). See [`docs/RELEASE_v1.0.0.md`](docs/RELEASE_v1.0.0.md) for the current one.
+
+Local builds follow the same recipes — see [Windows Support](#windows-support) and the upstream [build-from-source guide](https://derrors.github.io/iphone-control/en/deploy/source).
 
 ## MCP Tools
 

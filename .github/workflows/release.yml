@@ -1,8 +1,14 @@
 name: Release
 
-# 推送 v* tag 时：三平台构建产物打包并挂到 GitHub Release，
-# Release 说明自动取 annotated tag 的 message（即 docs/RELEASE_v1.0.0.md 的导语）。
-# fork 无上游的签名基础设施（ICTL_UPDATE_PUBLISHER 等）——纯构建发布，无签名步骤。
+# 推送 v* tag 时：多平台构建打包并挂到 GitHub Release。
+#
+# 发布说明约定（每次出 tag 前执行一次）：
+#   在 docs/ 下新建 RELEASE_<tag>.md（如 docs/RELEASE_v1.1.0.md），写好本次发布说明并随代码提交；
+#   本 workflow 自动引用它作为 Release 正文；文件缺失时回退用 annotated tag 的 message。
+#
+# 平台矩阵（5 个构建目标）：
+#   linux-x86_64 / linux-aarch64（原生 arm runner）/ macos-aarch64 / macos-x86_64（Apple Silicon 交叉编译 Intel，
+#   与上游同做法）/ windows-x86_64（iphone-control-wind.exe）。全部附 sha256。
 
 on:
   push:
@@ -12,7 +18,7 @@ permissions:
   contents: write
 
 jobs:
-  build-linux:
+  build-linux-x86_64:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,20 +28,17 @@ jobs:
       - name: Package
         run: |
           VER="${GITHUB_REF_NAME#v}"
-          mkdir -p stage/iphone-control-$VER-linux-x86_64
-          cp target/release/iphone-control stage/iphone-control-$VER-linux-x86_64/
-          cp README.md README.zh-CN.md LICENSE THIRD_PARTY.md stage/iphone-control-$VER-linux-x86_64/ 2>/dev/null || true
-          tar -czf "iphone-control-$VER-linux-x86_64.tar.gz" -C stage "iphone-control-$VER-linux-x86_64"
-          sha256sum "iphone-control-$VER-linux-x86_64.tar.gz" > "iphone-control-$VER-linux-x86_64.tar.gz.sha256"
+          T="iphone-control-$VER-linux-x86_64"
+          mkdir -p stage/$T
+          cp target/release/iphone-control stage/$T/
+          cp README.md README.zh-CN.md LICENSE THIRD_PARTY.md stage/$T/ 2>/dev/null || true
+          tar -czf "$T.tar.gz" -C stage "$T"
+          sha256sum "$T.tar.gz" > "$T.tar.gz.sha256"
       - uses: actions/upload-artifact@v4
-        with:
-          name: linux-dist
-          path: |
-            iphone-control-*.tar.gz
-            iphone-control-*.tar.gz.sha256
+        with: {name: linux-x86_64, path: iphone-control-*.tar.gz*}
 
-  build-macos:
-    runs-on: macos-latest
+  build-linux-aarch64:
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -44,17 +47,41 @@ jobs:
       - name: Package
         run: |
           VER="${GITHUB_REF_NAME#v}"
-          mkdir -p stage/iphone-control-$VER-macos-arm64
-          cp target/release/iphone-control stage/iphone-control-$VER-macos-arm64/
-          cp README.md README.zh-CN.md LICENSE THIRD_PARTY.md stage/iphone-control-$VER-macos-arm64/ 2>/dev/null || true
-          tar -czf "iphone-control-$VER-macos-arm64.tar.gz" -C stage "iphone-control-$VER-macos-arm64"
-          shasum -a 256 "iphone-control-$VER-macos-arm64.tar.gz" > "iphone-control-$VER-macos-arm64.tar.gz.sha256"
+          T="iphone-control-$VER-linux-aarch64"
+          mkdir -p stage/$T
+          cp target/release/iphone-control stage/$T/
+          cp README.md README.zh-CN.md LICENSE THIRD_PARTY.md stage/$T/ 2>/dev/null || true
+          tar -czf "$T.tar.gz" -C stage "$T"
+          sha256sum "$T.tar.gz" > "$T.tar.gz.sha256"
       - uses: actions/upload-artifact@v4
+        with: {name: linux-aarch64, path: iphone-control-*.tar.gz*}
+
+  build-macos:
+    name: macos (aarch64 + x86_64 交叉)
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          - {target: aarch64-apple-darwin, os: macos-arm64}
+          - {target: x86_64-apple-darwin, os: macos-x86_64}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          name: macos-dist
-          path: |
-            iphone-control-*.tar.gz
-            iphone-control-*.tar.gz.sha256
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p iphone-control --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          T="iphone-control-$VER-macos-${{ matrix.os }}"
+          mkdir -p stage/$T
+          cp target/${{ matrix.target }}/release/iphone-control stage/$T/
+          cp README.md README.zh-CN.md LICENSE THIRD_PARTY.md stage/$T/ 2>/dev/null || true
+          tar -czf "$T.tar.gz" -C stage "$T"
+          shasum -a 256 "$T.tar.gz" > "$T.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with: {name: macos-${{ matrix.os }}, path: iphone-control-*.tar.gz*}
 
   build-windows:
     runs-on: windows-latest
@@ -67,33 +94,42 @@ jobs:
         shell: pwsh
         run: |
           $VER = "${env:GITHUB_REF_NAME}" -replace "^v", ""
-          New-Item -ItemType Directory -Force -Path "stage\iphone-control-wind-$VER-windows-x64" | Out-Null
-          Copy-Item target\release\iphone-control-wind.exe "stage\iphone-control-wind-$VER-windows-x64\"
-          Copy-Item README.md, README.zh-CN.md, LICENSE, THIRD_PARTY.md "stage\iphone-control-wind-$VER-windows-x64\" -ErrorAction SilentlyContinue
-          Compress-Archive -Path "stage\iphone-control-wind-$VER-windows-x64" -DestinationPath "iphone-control-wind-$VER-windows-x64.zip"
-          $h = Get-FileHash "iphone-control-wind-$VER-windows-x64.zip" -Algorithm SHA256
-          "$($h.Hash)  iphone-control-wind-$VER-windows-x64.zip" | Out-File "iphone-control-wind-$VER-windows-x64.zip.sha256" -Encoding ascii
+          $T = "iphone-control-wind-$VER-windows-x64"
+          New-Item -ItemType Directory -Force -Path "stage\$T" | Out-Null
+          Copy-Item target\release\iphone-control-wind.exe "stage\$T\"
+          Copy-Item README.md, README.zh-CN.md, LICENSE, THIRD_PARTY.md "stage\$T\" -ErrorAction SilentlyContinue
+          Compress-Archive -Path "stage\$T" -DestinationPath "$T.zip"
+          $h = Get-FileHash "$T.zip" -Algorithm SHA256
+          "$($h.Hash)  $T.zip" | Out-File "$T.zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
-        with:
-          name: windows-dist
-          path: |
-            iphone-control-wind-*.zip
-            iphone-control-wind-*.zip.sha256
+        with: {name: windows-x64, path: iphone-control-wind-*.zip*}
 
   release:
-    needs: [build-linux, build-macos, build-windows]
+    needs: [build-linux-x86_64, build-linux-aarch64, build-macos, build-windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve release notes（docs/RELEASE_<tag>.md 优先，缺失回退 tag message）
+        run: |
+          NOTES="docs/RELEASE_${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            cp "$NOTES" release_notes.md
+          else
+            python3 -c "
+import json
+msg = json.load(open('$GITHUB_EVENT_PATH')).get('head_commit', {}).get('message') or 'Release $GITHUB_REF_NAME'
+open('release_notes.md', 'w').write(msg)
+"
+          fi
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Create GitHub Release with tag message
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ github.ref_name }}
-          body: ${{ github.event.head_commit.message }}
+          body_path: release_notes.md
           files: |
             dist/*.tar.gz
             dist/*.tar.gz.sha256
