@@ -651,6 +651,7 @@ mod tests {
         assert!(!dir.exists());
     }
 
+    #[cfg(all(test, unix))]
     #[test]
     fn account_tree_is_locked_down() {
         use std::os::unix::fs::PermissionsExt;

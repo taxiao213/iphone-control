@@ -25,7 +25,7 @@
 mod scope;
 mod store;
 mod task;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
 
 use std::path::PathBuf;

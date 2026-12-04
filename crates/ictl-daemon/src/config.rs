@@ -553,7 +553,7 @@ impl Config {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     /// A named instance's daemon, its lifecycle lock taken, starts only from the registration as it is now: removed,
     /// or added again under the same name (another id), it doesn't

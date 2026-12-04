@@ -226,6 +226,7 @@ pub(crate) mod tests {
     }
 
     /// Every directory made is followed by a sync of its parent, top down, before anything is written inside it
+    #[cfg(all(test, unix))]
     #[test]
     fn a_new_directory_is_kept_by_syncing_its_parent() {
         let root = std::env::temp_dir().join(format!("ictl-durable-{}", uuid::Uuid::new_v4()));

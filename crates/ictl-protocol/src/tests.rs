@@ -22,6 +22,7 @@ fn a_tap_without_count_is_one_tap_on_the_wire() {
 
 /// A daemon that is restarting (it left the marker just now) is waited for; one that isn't running is reported
 /// at once
+#[cfg(all(test, unix))]
 #[tokio::test]
 async fn clients_wait_for_a_restarting_daemon_only() {
     let dir = std::env::temp_dir().join(format!("ictl-connect-{}", std::process::id()));

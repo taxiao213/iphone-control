@@ -700,7 +700,7 @@ async fn wait_closed<R: tokio::io::AsyncRead + Unpin>(reader: &mut R) {
     {}
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

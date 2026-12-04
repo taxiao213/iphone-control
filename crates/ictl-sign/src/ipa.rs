@@ -170,6 +170,7 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[cfg(all(test, unix))]
     #[test]
     fn pack_then_unpack_keeps_exec_bit() {
         use std::os::unix::fs::PermissionsExt;
@@ -190,6 +191,7 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[cfg(all(test, unix))]
     #[test]
     fn app_zip_becomes_ipa() {
         use std::os::unix::fs::PermissionsExt;

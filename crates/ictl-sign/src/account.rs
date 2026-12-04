@@ -526,6 +526,7 @@ mod tests {
     }
 
     /// The vendored account store writes `accounts.json` whole and private (vendor tests aren't run, so here)
+    #[cfg(all(test, unix))]
     #[test]
     fn the_account_store_replaces_its_file_whole_and_private() {
         use std::os::unix::fs::PermissionsExt;

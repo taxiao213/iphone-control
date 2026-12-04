@@ -512,6 +512,7 @@ mod tests {
     }
 
     /// Records that can't be read disable
+    #[cfg(all(test, unix))]
     #[test]
     fn unreadable_records_disable() {
         use std::os::unix::fs::PermissionsExt;

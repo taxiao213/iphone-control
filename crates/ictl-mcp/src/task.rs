@@ -122,7 +122,7 @@ pub fn summarize(result: &Value) -> String {
     text
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use serde_json::json;

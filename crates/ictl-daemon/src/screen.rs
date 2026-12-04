@@ -368,7 +368,7 @@ impl Daemon {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use crate::core::{DisplayGeometry, tests::test_daemon};

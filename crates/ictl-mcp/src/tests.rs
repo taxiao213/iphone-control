@@ -11,6 +11,7 @@ fn list_devices_keeps_old_output_unless_links_are_requested() {
     }
 }
 
+#[tokio::test]#[cfg(all(test, unix))]
 #[tokio::test]
 async fn a_batch_pins_actions_and_readbacks_across_a_wait() {
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -58,6 +59,7 @@ async fn a_batch_pins_actions_and_readbacks_across_a_wait() {
     std::fs::remove_file(socket).unwrap();
 }
 
+#[tokio::test]#[cfg(all(test, unix))]
 #[tokio::test]
 async fn a_single_task_or_standalone_action_keeps_its_attachment_through_readback() {
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -138,6 +140,7 @@ async fn a_single_task_or_standalone_action_keeps_its_attachment_through_readbac
     std::fs::remove_file(socket).unwrap();
 }
 
+#[tokio::test]#[cfg(all(test, unix))]
 #[tokio::test]
 async fn input_delivery_is_independent_of_field_and_screen_readback() {
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};

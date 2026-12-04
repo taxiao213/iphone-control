@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 //! A restrictive umask doesn't change what `durable::write_atomic` gives a file. In a test binary of its own: the
 //! umask is the whole process's, and would change what the other tests' files get
 
